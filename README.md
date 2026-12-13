@@ -6,6 +6,10 @@ Usually we need start a TCP or UDP server (mainly to use in tests) but, which
 port must be used? So, random-port is the answer. It generate a free random
 or fixed TCP/UDP port to be used for any server.
 
+## Requirements
+
+- Python 3.11 or newer.
+
 ## How to install
 
 Install it using `pip` command:

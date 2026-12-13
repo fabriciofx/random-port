@@ -9,7 +9,7 @@ authors = [{ name = "Fabrício Barros Cabral", email = "fabriciofx@gmail.com" }]
 readme = "README.md"
 license = "MIT"
 keywords = ["socket", "tcp", "udp", "random", "port", "test"]
-requires-python = ">=3.14"
+requires-python = ">=3.11"
 dependencies = []
 
 [project.urls]
