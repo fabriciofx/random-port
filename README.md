@@ -54,7 +54,7 @@ port = UdpPort(12345).value()
 
 The MIT License (MIT)
 
-Copyright (C) 2025 Fabrício Barros Cabral
+Copyright (C) 2025-2026 Fabrício Barros Cabral
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
