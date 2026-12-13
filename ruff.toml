@@ -94,30 +94,29 @@ skip-magic-trailing-comma = false
 # are considered fixable.
 fixable = ["ALL"]
 
-# A list of rule codes or prefixes to ignore. Prefixes can specify exact rules
-# (like F841), entire categories (like F), or anything in between.
+# A list of rule names to ignore (like unused-variable).
 ignore = [
-    "ANN401",
-    "B008",
-    "BLE001",
-    "COM812",
-    "D100",
-    "D101",
-    "D102",
-    "D103",
-    "D104",
-    "D107",
-    "D203",
-    "D213",
-    "E501",
-    "FBT003",
-    "N802",
-    "PIE790",
-    "PLR0913",
-    "PLR6301",
-    "S101",
-    "S311",
-    "T201",
+    "any-type",
+    "assert",
+    "boolean-positional-value-in-call",
+    "catch-exception-or-base-exception",
+    "function-call-in-parameter-default",
+    "incorrect-blank-line-before-class-docstring",
+    "line-too-long",
+    "missing-trailing-comma",
+    "multiline-docstring-summary-on-first-line",
+    "non-lowercase-function-name",
+    "print",
+    "suspicious-non-cryptographic-random-usage",
+    "too-many-parameters",
+    "undocumented-public-class",
+    "undocumented-public-function",
+    "undocumented-public-init",
+    "undocumented-public-method",
+    "undocumented-public-module",
+    "undocumented-public-package",
+    "unnecessary-placeholder",
+    "unused-self",
 ]
 
 # Whether to enable preview mode. When preview mode is enabled, Ruff will use
