@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 import socket
 
+import pytest
+
 from random_port.pool import (
     TcpPort,
     TcpRandomPort,
@@ -76,3 +78,21 @@ def test_udp_random_port_never_exceeds_highest_port() -> None:
     assert port <= highest, (
         f"UdpRandomPort drew invalid port {port} beyond {highest}"
     )
+
+
+def test_tcp_port_cannot_be_used_when_number_is_busy() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+        server.bind((host, 0))
+        port = server.getsockname()[1]
+        with pytest.raises(OSError, match=str(port)):
+            TcpPort(port, host).value()
+
+
+def test_udp_port_cannot_be_used_when_number_is_busy() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+        server.bind((host, 0))
+        port = server.getsockname()[1]
+        with pytest.raises(OSError, match=str(port)):
+            UdpPort(port, host).value()

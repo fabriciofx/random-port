@@ -154,8 +154,8 @@ port = UdpRandomPort("0.0.0.0", 40000, 50000).value()
 
 ### `TcpPort`
 
-Represents a fixed TCP port on a host. `value()` waits until the port is
-free to bind and then returns it.
+Represents a fixed TCP port on a host. `value()` returns the port when it is
+free to bind; otherwise it raises `OSError` immediately.
 
 ```python
 TcpPort(num: int, host: str = "127.0.0.1")
@@ -182,8 +182,8 @@ port = TcpPort(27519, "0.0.0.0").value()
 
 ### `UdpPort`
 
-Represents a fixed UDP port on a host. `value()` waits until the port is
-free to bind and then returns it.
+Represents a fixed UDP port on a host. `value()` returns the port when it is
+free to bind; otherwise it raises `OSError` immediately.
 
 ```python
 UdpPort(num: int, host: str = "127.0.0.1")

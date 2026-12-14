@@ -71,8 +71,11 @@ class TcpPort(Port):
                     return True
                 return False
 
-        while is_tcp_port_in_use(self.__host, self.__num):
-            pass
+        if is_tcp_port_in_use(self.__host, self.__num):
+            message = (
+                f"TCP port {self.__num} is already in use on host {self.__host}"
+            )
+            raise OSError(message)
         return self.__num
 
 
@@ -90,6 +93,9 @@ class UdpPort(Port):
                     return True
                 return False
 
-        while is_udp_port_in_use(self.__host, self.__num):
-            pass
+        if is_udp_port_in_use(self.__host, self.__num):
+            message = (
+                f"UDP port {self.__num} is already in use on host {self.__host}"
+            )
+            raise OSError(message)
         return self.__num
