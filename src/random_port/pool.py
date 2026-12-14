@@ -3,6 +3,18 @@
 import random
 import socket
 from abc import ABC, abstractmethod
+from typing import final
+
+
+@final
+class PortInUseError(OSError):
+    """Error for a busy fixed port.
+
+    +-------------------------------------------------------------+
+    | Signals that a fixed TCP or UDP port cannot be used because |
+    | another socket is already bound to it on the same host.     |
+    +-------------------------------------------------------------+
+    """
 
 
 class Port(ABC):
@@ -75,7 +87,7 @@ class TcpPort(Port):
             message = (
                 f"TCP port {self.__num} is already in use on host {self.__host}"
             )
-            raise OSError(message)
+            raise PortInUseError(message)
         return self.__num
 
 
@@ -97,5 +109,5 @@ class UdpPort(Port):
             message = (
                 f"UDP port {self.__num} is already in use on host {self.__host}"
             )
-            raise OSError(message)
+            raise PortInUseError(message)
         return self.__num

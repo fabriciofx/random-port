@@ -5,6 +5,7 @@ import socket
 import pytest
 
 from random_port.pool import (
+    PortInUseError,
     TcpPort,
     TcpRandomPort,
     UdpPort,
@@ -85,7 +86,7 @@ def test_tcp_port_cannot_be_used_when_number_is_busy() -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
         server.bind((host, 0))
         port = server.getsockname()[1]
-        with pytest.raises(OSError, match=str(port)):
+        with pytest.raises(PortInUseError):
             TcpPort(port, host).value()
 
 
@@ -94,5 +95,5 @@ def test_udp_port_cannot_be_used_when_number_is_busy() -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
         server.bind((host, 0))
         port = server.getsockname()[1]
-        with pytest.raises(OSError, match=str(port)):
+        with pytest.raises(PortInUseError):
             UdpPort(port, host).value()
