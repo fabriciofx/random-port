@@ -71,6 +71,119 @@ class Port(ABC):
         pass
 
 
+class Transport(ABC):
+    """Transport protocol.
+
+    +------------------------------------------------------+
+    | A transport protocol a port belongs to, known by the |
+    | socket kind that binds it and by its own name.       |
+    +------------------------------------------------------+
+    """
+
+    @abstractmethod
+    def kind(self) -> socket.SocketKind:
+        pass
+
+    @abstractmethod
+    def name(self) -> str:
+        pass
+
+
+@final
+class Tcp(Transport):
+    """TCP protocol.
+
+    +----------------------------------------------------+
+    | The connection oriented transport, bound through a |
+    | stream socket.                                     |
+    +----------------------------------------------------+
+    """
+
+    def kind(self) -> socket.SocketKind:
+        return socket.SOCK_STREAM
+
+    def name(self) -> str:
+        return "TCP"
+
+
+@final
+class Udp(Transport):
+    """UDP protocol.
+
+    +-----------------------------------------------+
+    | The connectionless transport, bound through a |
+    | datagram socket.                              |
+    +-----------------------------------------------+
+    """
+
+    def kind(self) -> socket.SocketKind:
+        return socket.SOCK_DGRAM
+
+    def name(self) -> str:
+        return "UDP"
+
+
+@final
+class RandomPort(Port):
+    """Random free port of any transport.
+
+    +--------------------------------------------------------+
+    | A port of the given transport drawn at random within a |
+    | range, guaranteed to be free to bind on the host when  |
+    | it is drawn.                                           |
+    +--------------------------------------------------------+
+    """
+
+    def __init__(
+        self, transport: Transport, host: str, begin: int, end: int
+    ) -> None:
+        self.__transport = transport
+        self.__host = host
+        self.__begin = begin
+        self.__end = end
+
+    def value(self) -> int:
+        span = range(self.__begin, self.__end + 1)
+        for port in random.sample(span, len(span)):
+            if SocketEndpoint(
+                self.__host, port, self.__transport.kind()
+            ).free():
+                return port
+        message = (
+            f"No {self.__transport.name()} port is free between "
+            f"{self.__begin} and {self.__end} on host {self.__host}"
+        )
+        raise PortInUseError(message)
+
+
+@final
+class FixedPort(Port):
+    """Fixed free port of any transport.
+
+    +----------------------------------------------------+
+    | A port of the given transport chosen by number,    |
+    | guaranteed to be free to bind on the host when its |
+    | value is read.                                     |
+    +----------------------------------------------------+
+    """
+
+    def __init__(self, transport: Transport, num: int, host: str) -> None:
+        self.__transport = transport
+        self.__num = num
+        self.__host = host
+
+    def value(self) -> int:
+        if not SocketEndpoint(
+            self.__host, self.__num, self.__transport.kind()
+        ).free():
+            message = (
+                f"{self.__transport.name()} port {self.__num} is already "
+                f"in use on host {self.__host}"
+            )
+            raise PortInUseError(message)
+        return self.__num
+
+
 @final
 class TcpRandomPort(Port):
     """Random free TCP port.
@@ -89,15 +202,7 @@ class TcpRandomPort(Port):
         self.__end = end
 
     def value(self) -> int:
-        span = range(self.__begin, self.__end + 1)
-        for port in random.sample(span, len(span)):
-            if SocketEndpoint(self.__host, port, socket.SOCK_STREAM).free():
-                return port
-        message = (
-            f"No TCP port is free between {self.__begin} and "
-            f"{self.__end} on host {self.__host}"
-        )
-        raise PortInUseError(message)
+        return RandomPort(Tcp(), self.__host, self.__begin, self.__end).value()
 
 
 @final
@@ -118,15 +223,7 @@ class UdpRandomPort(Port):
         self.__end = end
 
     def value(self) -> int:
-        span = range(self.__begin, self.__end + 1)
-        for port in random.sample(span, len(span)):
-            if SocketEndpoint(self.__host, port, socket.SOCK_DGRAM).free():
-                return port
-        message = (
-            f"No UDP port is free between {self.__begin} and "
-            f"{self.__end} on host {self.__host}"
-        )
-        raise PortInUseError(message)
+        return RandomPort(Udp(), self.__host, self.__begin, self.__end).value()
 
 
 @final
@@ -140,18 +237,11 @@ class TcpPort(Port):
     """
 
     def __init__(self, num: int, host: str = "127.0.0.1") -> None:
-        self.__host = host
         self.__num = num
+        self.__host = host
 
     def value(self) -> int:
-        if not SocketEndpoint(
-            self.__host, self.__num, socket.SOCK_STREAM
-        ).free():
-            message = (
-                f"TCP port {self.__num} is already in use on host {self.__host}"
-            )
-            raise PortInUseError(message)
-        return self.__num
+        return FixedPort(Tcp(), self.__num, self.__host).value()
 
 
 @final
@@ -165,15 +255,8 @@ class UdpPort(Port):
     """
 
     def __init__(self, num: int, host: str = "127.0.0.1") -> None:
-        self.__host = host
         self.__num = num
+        self.__host = host
 
     def value(self) -> int:
-        if not SocketEndpoint(
-            self.__host, self.__num, socket.SOCK_DGRAM
-        ).free():
-            message = (
-                f"UDP port {self.__num} is already in use on host {self.__host}"
-            )
-            raise PortInUseError(message)
-        return self.__num
+        return FixedPort(Udp(), self.__num, self.__host).value()
