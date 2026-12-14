@@ -59,14 +59,15 @@ port = UdpPort(12345).value()
 The library is split into four modules:
 
 - `random_port.port`: `Port`, `PortInUseError`, `RandomTcpPort`,
-  `RandomUdpPort`, `TcpPort`, `UdpPort`, `RandomPort`, `FixedPort`.
+  `RandomUdpPort`, `SafePort`, `TcpPort`, `UdpPort`, `RandomPort`,
+  `FixedPort`.
 - `random_port.transport`: `Transport`, `Tcp`, `Udp`.
 - `random_port.endpoint`: `Endpoint`, `SocketEndpoint`, `SyncEndpoint`.
 - `random_port.registry`: `Registry`, `MemoryRegistry`.
 
-`Port`, `PortInUseError`, `RandomTcpPort`, `RandomUdpPort`, `TcpPort`,
-`UdpPort`, `RandomPort`, `FixedPort`, `Tcp` and `Udp` can also be imported
-straight from `random_port`, as the examples below do.
+`Port`, `PortInUseError`, `RandomTcpPort`, `RandomUdpPort`, `SafePort`,
+`TcpPort`, `UdpPort`, `RandomPort`, `FixedPort`, `Tcp` and `Udp` can also be
+imported straight from `random_port`, as the examples below do.
 
 Most applications only need `RandomTcpPort`, `RandomUdpPort`, `TcpPort` and
 `UdpPort`. The other classes are the building blocks they are composed of,
@@ -196,6 +197,28 @@ port = RandomUdpPort(begin=5000, end=5999).value()
 from random_port import RandomUdpPort
 
 port = RandomUdpPort("0.0.0.0", 40000, 50000).value()
+```
+
+#### `SafePort`
+
+Picks a random TCP port, free to bind on `127.0.0.1`, that browsers agree to
+open. The port is drawn between `10081` and `32767`: above every port Chromium
+and Firefox refuse as unsafe, such as `1719`, `4190` and `10080`, and below
+the ephemeral ports Linux and macOS give to outgoing connections. It behaves
+like `RandomTcpPort` over that range, so a port is never handed out twice
+within the same process, and `PortInUseError` is raised when the whole range
+is taken.
+
+```python
+SafePort()
+```
+
+Example:
+
+```python
+from random_port import SafePort
+
+port = SafePort().value()
 ```
 
 #### `TcpPort`

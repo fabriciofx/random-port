@@ -7,6 +7,7 @@ from random_port.port import (
     RandomPort,
     RandomTcpPort,
     RandomUdpPort,
+    SafePort,
     TcpPort,
     UdpPort,
 )
@@ -19,6 +20,7 @@ __all__ = [
     "RandomPort",
     "RandomTcpPort",
     "RandomUdpPort",
+    "SafePort",
     "Tcp",
     "TcpPort",
     "Udp",

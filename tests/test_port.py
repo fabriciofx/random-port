@@ -11,6 +11,7 @@ from random_port.port import (
     RandomPort,
     RandomTcpPort,
     RandomUdpPort,
+    SafePort,
     TcpPort,
     UdpPort,
 )
@@ -220,4 +221,21 @@ def test_random_udp_port_draws_distinct_ports_concurrently() -> None:
     ports = Crowd(port.value, 23).results()
     assert len(set(ports)) == len(ports), (
         f"RandomUdpPort handed out repeated ports {sorted(ports)}"
+    )
+
+
+def test_safe_port_draws_port_above_unsafe_ones() -> None:
+    begin = 10081
+    end = 32767
+    port = SafePort().value()
+    assert begin <= port <= end, (
+        f"SafePort drew port {port} that browsers refuse or kernels reserve"
+    )
+
+
+def test_safe_port_draws_distinct_ports_concurrently() -> None:
+    port = SafePort()
+    ports = Crowd(port.value, 29).results()
+    assert len(set(ports)) == len(ports), (
+        f"SafePort handed out repeated ports {sorted(ports)}"
     )

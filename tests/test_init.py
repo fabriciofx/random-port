@@ -2,7 +2,14 @@
 # SPDX-License-Identifier: MIT
 import socket
 
-from random_port import FixedPort, RandomPort, RandomTcpPort, Tcp, Udp
+from random_port import (
+    FixedPort,
+    RandomPort,
+    RandomTcpPort,
+    SafePort,
+    Tcp,
+    Udp,
+)
 from tests.fixture import FreeNumber
 
 
@@ -27,4 +34,13 @@ def test_package_exports_udp() -> None:
     port = RandomPort(Udp(), "127.0.0.1", begin, end).value()
     assert begin <= port <= end, (
         f"Package Udp made RandomPort draw {port} outside {begin}-{end}"
+    )
+
+
+def test_package_exports_safe_port() -> None:
+    begin = 10081
+    end = 32767
+    port = SafePort().value()
+    assert begin <= port <= end, (
+        f"Package SafePort drew port {port} outside browser safe range"
     )
