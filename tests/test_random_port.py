@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
 # SPDX-License-Identifier: MIT
+import random
 import socket
 import threading
 from collections.abc import Callable
@@ -89,38 +90,36 @@ def test_udp_random_port() -> None:
 
 def test_tcp_in_use() -> None:
     host = "127.0.0.1"
-    begin = 12344
-    end = 12345
-    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    server.setblocking(False)
-    server.bind((host, begin))
-    port = TcpRandomPort(host, begin, end).value()
-    server.close()
-    assert port == end
+    busy = random.randint(2048, 9973)
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+        server.bind((host, busy))
+        port = TcpRandomPort(host, busy, busy + 1).value()
+    assert port == busy + 1, (
+        f"TcpRandomPort returned {port} instead of free neighbor of {busy}"
+    )
 
 
 def test_udp_in_use() -> None:
     host = "127.0.0.1"
-    begin = 12344
-    end = 12345
-    server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    server.setblocking(False)
-    server.bind((host, begin))
-    port = UdpRandomPort(host, begin, end).value()
-    server.close()
-    assert port == end
+    busy = random.randint(2048, 9973)
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+        server.bind((host, busy))
+        port = UdpRandomPort(host, busy, busy + 1).value()
+    assert port == busy + 1, (
+        f"UdpRandomPort returned {port} instead of free neighbor of {busy}"
+    )
 
 
 def test_tcp_port() -> None:
-    num = 12345
+    num = FreeNumber(socket.SOCK_STREAM).value()
     port = TcpPort(num).value()
-    assert port == num
+    assert port == num, f"TcpPort returned {port} instead of free port {num}"
 
 
 def test_udp_port() -> None:
-    num = 12345
+    num = FreeNumber(socket.SOCK_DGRAM).value()
     port = UdpPort(num).value()
-    assert port == num
+    assert port == num, f"UdpPort returned {port} instead of free port {num}"
 
 
 def test_tcp_random_port_never_exceeds_highest_port() -> None:
