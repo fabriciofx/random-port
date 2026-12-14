@@ -13,6 +13,7 @@ from random_port.pool import (
     PortInUseError,
     RandomPort,
     SocketEndpoint,
+    SyncEndpoint,
     Tcp,
     TcpPort,
     TcpRandomPort,
@@ -246,11 +247,25 @@ def test_fixed_port_cannot_be_used_when_tcp_number_is_busy() -> None:
             FixedPort(Tcp(), port, host).value()
 
 
-def test_socket_endpoint_is_free_for_concurrent_probes() -> None:
+def test_sync_endpoint_is_free_for_concurrent_probes() -> None:
     num = FreeNumber(socket.SOCK_STREAM).value()
-    endpoint = SocketEndpoint("127.0.0.1", num, socket.SOCK_STREAM)
+    endpoint = SyncEndpoint(
+        SocketEndpoint("127.0.0.1", num, socket.SOCK_STREAM),
+        threading.Lock(),
+    )
     frees = Crowd(endpoint.free, 29).results()
-    assert all(frees), f"SocketEndpoint claimed free port {num} is busy"
+    assert all(frees), f"SyncEndpoint claimed free port {num} is busy"
+
+
+def test_sync_endpoint_is_not_free_when_port_is_bound() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+        server.bind((host, 0))
+        port = server.getsockname()[1]
+        free = SyncEndpoint(
+            SocketEndpoint(host, port, socket.SOCK_DGRAM), threading.Lock()
+        ).free()
+    assert not free, f"SyncEndpoint claimed bound port {port} is free"
 
 
 def test_random_port_draws_ports_within_range_concurrently() -> None:

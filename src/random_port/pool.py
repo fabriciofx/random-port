@@ -42,9 +42,7 @@ class SocketEndpoint(Endpoint):
     +---------------------------------------------------------+
     | An endpoint whose availability is known by trying to    |
     | bind an IPv4 socket of the given kind (stream for TCP,  |
-    | datagram for UDP) to its host and port. Probes are      |
-    | serialized within the process, so concurrent threads do |
-    | not mistake each other's probe for a busy port.         |
+    | datagram for UDP) to its host and port.                 |
     +---------------------------------------------------------+
     """
 
@@ -54,12 +52,32 @@ class SocketEndpoint(Endpoint):
         self.__kind = kind
 
     def free(self) -> bool:
-        with _lock, socket.socket(socket.AF_INET, self.__kind) as sckt:
+        with socket.socket(socket.AF_INET, self.__kind) as sckt:
             try:
                 sckt.bind((self.__host, self.__num))
             except OSError:
                 return False
             return True
+
+
+@final
+class SyncEndpoint(Endpoint):
+    """Endpoint probed one thread at a time.
+
+    +---------------------------------------------------------+
+    | A decorator that guards another endpoint with a lock,   |
+    | so concurrent threads sharing the lock never mistake    |
+    | each other's probe for a busy port.                     |
+    +---------------------------------------------------------+
+    """
+
+    def __init__(self, origin: Endpoint, lock: threading.Lock) -> None:
+        self.__origin = origin
+        self.__lock = lock
+
+    def free(self) -> bool:
+        with self.__lock:
+            return self.__origin.free()
 
 
 class Port(ABC):
@@ -150,8 +168,9 @@ class RandomPort(Port):
     def value(self) -> int:
         span = range(self.__begin, self.__end + 1)
         for port in random.sample(span, len(span)):
-            if SocketEndpoint(
-                self.__host, port, self.__transport.kind()
+            if SyncEndpoint(
+                SocketEndpoint(self.__host, port, self.__transport.kind()),
+                _lock,
             ).free():
                 return port
         message = (
@@ -178,8 +197,9 @@ class FixedPort(Port):
         self.__host = host
 
     def value(self) -> int:
-        if not SocketEndpoint(
-            self.__host, self.__num, self.__transport.kind()
+        if not SyncEndpoint(
+            SocketEndpoint(self.__host, self.__num, self.__transport.kind()),
+            _lock,
         ).free():
             message = (
                 f"{self.__transport.name()} port {self.__num} is already "
