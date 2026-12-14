@@ -25,7 +25,7 @@ in your project folder.
 - To use a TCP random port:
 
 ```python
-from random_port.core import RandomTcpPort
+from random_port import RandomTcpPort
 
 port = RandomTcpPort().value()
 ```
@@ -33,7 +33,7 @@ port = RandomTcpPort().value()
 - To use a random UDP port:
 
 ```python
-from random_port.core import RandomUdpPort
+from random_port import RandomUdpPort
 
 port = RandomUdpPort().value()
 ```
@@ -41,7 +41,7 @@ port = RandomUdpPort().value()
 - To use a fixed TCP port:
 
 ```python
-from random_port.core import TcpPort
+from random_port import TcpPort
 
 port = TcpPort(12345).value()
 ```
@@ -49,7 +49,7 @@ port = TcpPort(12345).value()
 - To use a fixed UDP port:
 
 ```python
-from random_port.core import UdpPort
+from random_port import UdpPort
 
 port = UdpPort(12345).value()
 ```
@@ -63,6 +63,10 @@ The library is split into four modules:
 - `random_port.transport`: `Transport`, `Tcp`, `Udp`.
 - `random_port.endpoint`: `Endpoint`, `SocketEndpoint`, `SyncEndpoint`.
 - `random_port.registry`: `Registry`, `MemoryRegistry`.
+
+`Port`, `PortInUseError`, `RandomTcpPort`, `RandomUdpPort`, `TcpPort`,
+`UdpPort`, `RandomPort`, `FixedPort`, `Tcp` and `Udp` can also be imported
+straight from `random_port`, as the examples below do.
 
 Most applications only need `RandomTcpPort`, `RandomUdpPort`, `TcpPort` and
 `UdpPort`. The other classes are the building blocks they are composed of,
@@ -83,7 +87,7 @@ Methods:
 Use it as a type to depend on the abstraction instead of a concrete class:
 
 ```python
-from random_port.core import Port, RandomTcpPort
+from random_port import Port, RandomTcpPort
 
 
 def start(port: Port) -> None:
@@ -102,7 +106,7 @@ bound or was already handed out. It is a subclass of `OSError`, so existing
 `except OSError` handlers keep working.
 
 ```python
-from random_port.core import PortInUseError, TcpPort
+from random_port import PortInUseError, TcpPort
 
 try:
     port = TcpPort(18342).value()
@@ -135,19 +139,19 @@ Parameters:
 Examples:
 
 ```python
-from random_port.core import RandomTcpPort
+from random_port import RandomTcpPort
 
 port = RandomTcpPort().value()
 ```
 
 ```python
-from random_port.core import RandomTcpPort
+from random_port import RandomTcpPort
 
 port = RandomTcpPort(begin=8000, end=8999).value()
 ```
 
 ```python
-from random_port.core import RandomTcpPort
+from random_port import RandomTcpPort
 
 port = RandomTcpPort("0.0.0.0", 20000, 30000).value()
 ```
@@ -177,19 +181,19 @@ Parameters:
 Examples:
 
 ```python
-from random_port.core import RandomUdpPort
+from random_port import RandomUdpPort
 
 port = RandomUdpPort().value()
 ```
 
 ```python
-from random_port.core import RandomUdpPort
+from random_port import RandomUdpPort
 
 port = RandomUdpPort(begin=5000, end=5999).value()
 ```
 
 ```python
-from random_port.core import RandomUdpPort
+from random_port import RandomUdpPort
 
 port = RandomUdpPort("0.0.0.0", 40000, 50000).value()
 ```
@@ -213,13 +217,13 @@ Parameters:
 Examples:
 
 ```python
-from random_port.core import TcpPort
+from random_port import TcpPort
 
 port = TcpPort(18342).value()
 ```
 
 ```python
-from random_port.core import TcpPort
+from random_port import TcpPort
 
 port = TcpPort(27519, "0.0.0.0").value()
 ```
@@ -243,13 +247,13 @@ Parameters:
 Examples:
 
 ```python
-from random_port.core import UdpPort
+from random_port import UdpPort
 
 port = UdpPort(41723).value()
 ```
 
 ```python
-from random_port.core import UdpPort
+from random_port import UdpPort
 
 port = UdpPort(36087, "0.0.0.0").value()
 ```
@@ -282,15 +286,14 @@ Parameters:
 Examples:
 
 ```python
-from random_port.core import RandomPort
-from random_port.transport import Tcp
+from random_port import RandomPort, Tcp
 
 port = RandomPort(Tcp(), "127.0.0.1", 21000, 21999).value()
 ```
 
 ```python
-from random_port.core import RandomPort
-from random_port.transport import Tcp, Transport, Udp
+from random_port import RandomPort, Tcp, Udp
+from random_port.transport import Transport
 
 
 def draw(transport: Transport) -> int:
@@ -322,15 +325,13 @@ Parameters:
 Examples:
 
 ```python
-from random_port.core import FixedPort
-from random_port.transport import Udp
+from random_port import FixedPort, Udp
 
 port = FixedPort(Udp(), 43127, "127.0.0.1").value()
 ```
 
 ```python
-from random_port.core import FixedPort
-from random_port.transport import Tcp
+from random_port import FixedPort, Tcp
 
 port = FixedPort(Tcp(), 29384, "0.0.0.0").value()
 ```
@@ -352,7 +353,8 @@ Methods:
   messages.
 
 ```python
-from random_port.transport import Tcp, Transport
+from random_port import Tcp
+from random_port.transport import Transport
 
 
 def describe(transport: Transport) -> str:
@@ -374,8 +376,7 @@ Tcp()
 Example:
 
 ```python
-from random_port.core import RandomPort
-from random_port.transport import Tcp
+from random_port import RandomPort, Tcp
 
 port = RandomPort(Tcp(), "127.0.0.1", 30000, 39999).value()
 ```
@@ -392,8 +393,7 @@ Udp()
 Example:
 
 ```python
-from random_port.core import FixedPort
-from random_port.transport import Udp
+from random_port import FixedPort, Udp
 
 port = FixedPort(Udp(), 38251, "127.0.0.1").value()
 ```
@@ -455,8 +455,8 @@ free = SocketEndpoint("127.0.0.1", 25813, socket.SOCK_STREAM).free()
 ```python
 import socket
 
+from random_port import Udp
 from random_port.endpoint import SocketEndpoint
-from random_port.transport import Udp
 
 free = SocketEndpoint("0.0.0.0", 47092, Udp().kind()).free()
 ```
