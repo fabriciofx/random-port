@@ -25,7 +25,7 @@ in your project folder.
 - To use a TCP random port:
 
 ```python
-from random_port.pool import TcpRandomPort
+from random_port.port import TcpRandomPort
 
 port = TcpRandomPort().value()
 ```
@@ -33,7 +33,7 @@ port = TcpRandomPort().value()
 - To use a random UDP port:
 
 ```python
-from random_port.pool import UdpRandomPort
+from random_port.port import UdpRandomPort
 
 port = UdpRandomPort().value()
 ```
@@ -41,7 +41,7 @@ port = UdpRandomPort().value()
 - To use a fixed TCP port:
 
 ```python
-from random_port.pool import TcpPort
+from random_port.port import TcpPort
 
 port = TcpPort(12345).value()
 ```
@@ -49,15 +49,16 @@ port = TcpPort(12345).value()
 - To use a fixed UDP port:
 
 ```python
-from random_port.pool import UdpPort
+from random_port.port import UdpPort
 
 port = UdpPort(12345).value()
 ```
 
 ## API
 
-All classes live in the `random_port.pool` module and implement the `Port`
-interface, so they can be used interchangeably wherever a `Port` is expected.
+The port classes live in the `random_port.port` module and implement the
+`Port` interface, so they can be used interchangeably wherever a `Port` is
+expected. `PortInUseError` lives in the `random_port.pool` module.
 
 ### `Port`
 
@@ -70,7 +71,7 @@ Abstract interface that represents a network port.
 Use it as a type to depend on the abstraction instead of a concrete class:
 
 ```python
-from random_port.pool import Port, TcpRandomPort
+from random_port.port import Port, TcpRandomPort
 
 
 def start(port: Port) -> None:
@@ -88,7 +89,8 @@ when every port within the range is already bound. It is a subclass of `OSError`
 `except OSError` handlers keep working.
 
 ```python
-from random_port.pool import PortInUseError, TcpPort
+from random_port.pool import PortInUseError
+from random_port.port import TcpPort
 
 try:
     port = TcpPort(18342).value()
@@ -116,19 +118,19 @@ TcpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
 Examples:
 
 ```python
-from random_port.pool import TcpRandomPort
+from random_port.port import TcpRandomPort
 
 port = TcpRandomPort().value()
 ```
 
 ```python
-from random_port.pool import TcpRandomPort
+from random_port.port import TcpRandomPort
 
 port = TcpRandomPort(begin=8000, end=8999).value()
 ```
 
 ```python
-from random_port.pool import TcpRandomPort
+from random_port.port import TcpRandomPort
 
 port = TcpRandomPort("0.0.0.0", 20000, 30000).value()
 ```
@@ -153,19 +155,19 @@ UdpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
 Examples:
 
 ```python
-from random_port.pool import UdpRandomPort
+from random_port.port import UdpRandomPort
 
 port = UdpRandomPort().value()
 ```
 
 ```python
-from random_port.pool import UdpRandomPort
+from random_port.port import UdpRandomPort
 
 port = UdpRandomPort(begin=5000, end=5999).value()
 ```
 
 ```python
-from random_port.pool import UdpRandomPort
+from random_port.port import UdpRandomPort
 
 port = UdpRandomPort("0.0.0.0", 40000, 50000).value()
 ```
@@ -187,13 +189,13 @@ TcpPort(num: int, host: str = "127.0.0.1")
 Examples:
 
 ```python
-from random_port.pool import TcpPort
+from random_port.port import TcpPort
 
 port = TcpPort(18342).value()
 ```
 
 ```python
-from random_port.pool import TcpPort
+from random_port.port import TcpPort
 
 port = TcpPort(27519, "0.0.0.0").value()
 ```
@@ -215,13 +217,13 @@ UdpPort(num: int, host: str = "127.0.0.1")
 Examples:
 
 ```python
-from random_port.pool import UdpPort
+from random_port.port import UdpPort
 
 port = UdpPort(41723).value()
 ```
 
 ```python
-from random_port.pool import UdpPort
+from random_port.port import UdpPort
 
 port = UdpPort(36087, "0.0.0.0").value()
 ```
