@@ -100,8 +100,9 @@ except PortInUseError:
 
 Picks a random TCP port, within a range, that is free to bind on a host.
 Each call to `value()` tries the ports of the range in random order, each one
-at most once, and returns the first free one. When every port of the range is
-in use, it raises `PortInUseError`.
+at most once, and returns the first free one. A port is never handed out twice
+within the same process, even to concurrent threads. When every port of the
+range is in use or was already handed out, it raises `PortInUseError`.
 
 ```python
 TcpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
@@ -137,8 +138,9 @@ port = TcpRandomPort("0.0.0.0", 20000, 30000).value()
 
 Picks a random UDP port, within a range, that is free to bind on a host.
 Each call to `value()` tries the ports of the range in random order, each one
-at most once, and returns the first free one. When every port of the range is
-in use, it raises `PortInUseError`.
+at most once, and returns the first free one. A port is never handed out twice
+within the same process, even to concurrent threads. When every port of the
+range is in use or was already handed out, it raises `PortInUseError`.
 
 ```python
 UdpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)

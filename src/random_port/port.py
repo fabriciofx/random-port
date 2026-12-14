@@ -6,9 +6,11 @@ from abc import ABC, abstractmethod
 from typing import final
 
 from random_port.endpoint import SocketEndpoint, SyncEndpoint
+from random_port.registry import MemoryRegistry
 from random_port.transport import Tcp, Transport, Udp
 
 _lock = threading.Lock()
+_registry = MemoryRegistry(set(), threading.Lock())
 
 
 @final
@@ -44,7 +46,7 @@ class RandomPort(Port):
     +--------------------------------------------------------+
     | A port of the given transport drawn at random within a |
     | range, guaranteed to be free to bind on the host when  |
-    | it is drawn.                                           |
+    | it is drawn and never handed out twice in the process. |
     +--------------------------------------------------------+
     """
 
@@ -62,7 +64,7 @@ class RandomPort(Port):
             if SyncEndpoint(
                 SocketEndpoint(self.__host, port, self.__transport.kind()),
                 _lock,
-            ).free():
+            ).free() and _registry.claim(port, self.__transport.kind()):
                 return port
         message = (
             f"No {self.__transport.name()} port is free between "
@@ -106,7 +108,8 @@ class TcpRandomPort(Port):
 
     +-------------------------------------------------------+
     | A TCP port drawn at random within a range, guaranteed |
-    | to be free to bind on the host when it is drawn.      |
+    | to be free to bind on the host when it is drawn and   |
+    | never handed out twice in the process.                |
     +-------------------------------------------------------+
     """
 
@@ -127,7 +130,8 @@ class UdpRandomPort(Port):
 
     +-------------------------------------------------------+
     | A UDP port drawn at random within a range, guaranteed |
-    | to be free to bind on the host when it is drawn.      |
+    | to be free to bind on the host when it is drawn and   |
+    | never handed out twice in the process.                |
     +-------------------------------------------------------+
     """
 

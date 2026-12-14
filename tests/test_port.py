@@ -70,7 +70,7 @@ def test_udp_port() -> None:
 
 def test_tcp_random_port_never_exceeds_highest_port() -> None:
     highest = 65535
-    port = max(TcpRandomPort("127.0.0.1", highest).value() for _ in range(64))
+    port = TcpRandomPort("127.0.0.1", highest).value()
     assert port <= highest, (
         f"TcpRandomPort drew invalid port {port} beyond {highest}"
     )
@@ -78,7 +78,7 @@ def test_tcp_random_port_never_exceeds_highest_port() -> None:
 
 def test_udp_random_port_never_exceeds_highest_port() -> None:
     highest = 65535
-    port = max(UdpRandomPort("127.0.0.1", highest).value() for _ in range(64))
+    port = UdpRandomPort("127.0.0.1", highest).value()
     assert port <= highest, (
         f"UdpRandomPort drew invalid port {port} beyond {highest}"
     )
@@ -205,3 +205,19 @@ def test_udp_port_returns_number_concurrently() -> None:
     port = UdpPort(num, "127.0.0.1")
     ports = Crowd(port.value, 27).results()
     assert set(ports) == {num}, f"UdpPort lost port {num} under concurrency"
+
+
+def test_tcp_random_port_draws_distinct_ports_concurrently() -> None:
+    port = TcpRandomPort("127.0.0.1", 26311, 26357)
+    ports = Crowd(port.value, 23).results()
+    assert len(set(ports)) == len(ports), (
+        f"TcpRandomPort handed out repeated ports {sorted(ports)}"
+    )
+
+
+def test_udp_random_port_draws_distinct_ports_concurrently() -> None:
+    port = UdpRandomPort("127.0.0.1", 35017, 35063)
+    ports = Crowd(port.value, 23).results()
+    assert len(set(ports)) == len(ports), (
+        f"UdpRandomPort handed out repeated ports {sorted(ports)}"
+    )
