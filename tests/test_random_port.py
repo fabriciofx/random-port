@@ -9,12 +9,11 @@ from typing import Generic, TypeVar, final
 
 import pytest
 
+from random_port.endpoint import SocketEndpoint, SyncEndpoint
 from random_port.pool import (
     FixedPort,
     PortInUseError,
     RandomPort,
-    SocketEndpoint,
-    SyncEndpoint,
     TcpPort,
     TcpRandomPort,
     UdpPort,
