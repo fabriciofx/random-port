@@ -19,12 +19,29 @@ class PortInUseError(OSError):
 
 
 class Port(ABC):
+    """Network port.
+
+    +------------------------------------------------------+
+    | A port number that a TCP or UDP server can bind on a |
+    | host, whatever the strategy used to pick it.         |
+    +------------------------------------------------------+
+    """
+
     @abstractmethod
     def value(self) -> int:
         pass
 
 
+@final
 class TcpRandomPort(Port):
+    """Random free TCP port.
+
+    +-------------------------------------------------------+
+    | A TCP port drawn at random within a range, guaranteed |
+    | to be free to bind on the host when it is drawn.      |
+    +-------------------------------------------------------+
+    """
+
     def __init__(
         self, host: str = "127.0.0.1", begin: int = 1024, end: int = 65535
     ) -> None:
@@ -52,7 +69,16 @@ class TcpRandomPort(Port):
         raise PortInUseError(message)
 
 
+@final
 class UdpRandomPort(Port):
+    """Random free UDP port.
+
+    +-------------------------------------------------------+
+    | A UDP port drawn at random within a range, guaranteed |
+    | to be free to bind on the host when it is drawn.      |
+    +-------------------------------------------------------+
+    """
+
     def __init__(
         self, host: str = "127.0.0.1", begin: int = 1024, end: int = 65535
     ) -> None:
@@ -80,7 +106,16 @@ class UdpRandomPort(Port):
         raise PortInUseError(message)
 
 
+@final
 class TcpPort(Port):
+    """Fixed free TCP port.
+
+    +-------------------------------------------------------+
+    | A TCP port chosen by number, guaranteed to be free to |
+    | bind on the host when its value is read.              |
+    +-------------------------------------------------------+
+    """
+
     def __init__(self, num: int, host: str = "127.0.0.1") -> None:
         self.__host = host
         self.__num = num
@@ -102,7 +137,16 @@ class TcpPort(Port):
         return self.__num
 
 
+@final
 class UdpPort(Port):
+    """Fixed free UDP port.
+
+    +-------------------------------------------------------+
+    | A UDP port chosen by number, guaranteed to be free to |
+    | bind on the host when its value is read.              |
+    +-------------------------------------------------------+
+    """
+
     def __init__(self, num: int, host: str = "127.0.0.1") -> None:
         self.__host = host
         self.__num = num
