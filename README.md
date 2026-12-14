@@ -87,14 +87,14 @@ Each call to `value()` draws a new random port and retries until it finds
 one not in use.
 
 ```python
-TcpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65536)
+TcpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
 ```
 
 | Parameter | Type  | Default       | Description                                                    |
 |-----------|-------|---------------|----------------------------------------------------------------|
 | `host`    | `str` | `"127.0.0.1"` | IPv4 address where the port availability is checked.           |
 | `begin`   | `int` | `1024`        | Lowest port number that can be drawn (inclusive).              |
-| `end`     | `int` | `65536`       | Highest port number that can be drawn (inclusive).             |
+| `end`     | `int` | `65535`       | Highest port number that can be drawn (inclusive).             |
 
 Examples:
 
@@ -123,14 +123,14 @@ Each call to `value()` draws a new random port and retries until it finds
 one not in use.
 
 ```python
-UdpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65536)
+UdpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
 ```
 
 | Parameter | Type  | Default       | Description                                                    |
 |-----------|-------|---------------|----------------------------------------------------------------|
 | `host`    | `str` | `"127.0.0.1"` | IPv4 address where the port availability is checked.           |
 | `begin`   | `int` | `1024`        | Lowest port number that can be drawn (inclusive).              |
-| `end`     | `int` | `65536`       | Highest port number that can be drawn (inclusive).             |
+| `end`     | `int` | `65535`       | Highest port number that can be drawn (inclusive).             |
 
 Examples:
 

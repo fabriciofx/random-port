@@ -13,7 +13,7 @@ class Port(ABC):
 
 class TcpRandomPort(Port):
     def __init__(
-        self, host: str = "127.0.0.1", begin: int = 1024, end: int = 65536
+        self, host: str = "127.0.0.1", begin: int = 1024, end: int = 65535
     ) -> None:
         self.__host = host
         self.__begin = begin
@@ -36,7 +36,7 @@ class TcpRandomPort(Port):
 
 class UdpRandomPort(Port):
     def __init__(
-        self, host: str = "127.0.0.1", begin: int = 1024, end: int = 65536
+        self, host: str = "127.0.0.1", begin: int = 1024, end: int = 65535
     ) -> None:
         self.__host = host
         self.__begin = begin

@@ -60,3 +60,19 @@ def test_udp_port() -> None:
     num = 12345
     port = UdpPort(num).value()
     assert port == num
+
+
+def test_tcp_random_port_never_exceeds_highest_port() -> None:
+    highest = 65535
+    port = max(TcpRandomPort("127.0.0.1", highest).value() for _ in range(64))
+    assert port <= highest, (
+        f"TcpRandomPort drew invalid port {port} beyond {highest}"
+    )
+
+
+def test_udp_random_port_never_exceeds_highest_port() -> None:
+    highest = 65535
+    port = max(UdpRandomPort("127.0.0.1", highest).value() for _ in range(64))
+    assert port <= highest, (
+        f"UdpRandomPort drew invalid port {port} beyond {highest}"
+    )
