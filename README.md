@@ -54,6 +54,160 @@ from random_port.pool import UdpPort
 port = UdpPort(12345).value()
 ```
 
+## API
+
+All classes live in the `random_port.pool` module and implement the `Port`
+interface, so they can be used interchangeably wherever a `Port` is expected.
+
+### `Port`
+
+Abstract interface that represents a network port.
+
+| Method    | Returns | Description                      |
+|-----------|---------|----------------------------------|
+| `value()` | `int`   | The number of a free port.       |
+
+Use it as a type to depend on the abstraction instead of a concrete class:
+
+```python
+from random_port.pool import Port, TcpRandomPort
+
+
+def start(port: Port) -> None:
+    print(f"Listening on {port.value()}")
+
+
+start(TcpRandomPort())
+```
+
+### `TcpRandomPort`
+
+Picks a random TCP port, within a range, that is free to bind on a host.
+Each call to `value()` draws a new random port and retries until it finds
+one not in use.
+
+```python
+TcpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65536)
+```
+
+| Parameter | Type  | Default       | Description                                                    |
+|-----------|-------|---------------|----------------------------------------------------------------|
+| `host`    | `str` | `"127.0.0.1"` | IPv4 address where the port availability is checked.           |
+| `begin`   | `int` | `1024`        | Lowest port number that can be drawn (inclusive).              |
+| `end`     | `int` | `65536`       | Highest port number that can be drawn (inclusive).             |
+
+Examples:
+
+```python
+from random_port.pool import TcpRandomPort
+
+port = TcpRandomPort().value()
+```
+
+```python
+from random_port.pool import TcpRandomPort
+
+port = TcpRandomPort(begin=8000, end=8999).value()
+```
+
+```python
+from random_port.pool import TcpRandomPort
+
+port = TcpRandomPort("0.0.0.0", 20000, 30000).value()
+```
+
+### `UdpRandomPort`
+
+Picks a random UDP port, within a range, that is free to bind on a host.
+Each call to `value()` draws a new random port and retries until it finds
+one not in use.
+
+```python
+UdpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65536)
+```
+
+| Parameter | Type  | Default       | Description                                                    |
+|-----------|-------|---------------|----------------------------------------------------------------|
+| `host`    | `str` | `"127.0.0.1"` | IPv4 address where the port availability is checked.           |
+| `begin`   | `int` | `1024`        | Lowest port number that can be drawn (inclusive).              |
+| `end`     | `int` | `65536`       | Highest port number that can be drawn (inclusive).             |
+
+Examples:
+
+```python
+from random_port.pool import UdpRandomPort
+
+port = UdpRandomPort().value()
+```
+
+```python
+from random_port.pool import UdpRandomPort
+
+port = UdpRandomPort(begin=5000, end=5999).value()
+```
+
+```python
+from random_port.pool import UdpRandomPort
+
+port = UdpRandomPort("0.0.0.0", 40000, 50000).value()
+```
+
+### `TcpPort`
+
+Represents a fixed TCP port on a host. `value()` waits until the port is
+free to bind and then returns it.
+
+```python
+TcpPort(num: int, host: str = "127.0.0.1")
+```
+
+| Parameter | Type  | Default       | Description                                          |
+|-----------|-------|---------------|------------------------------------------------------|
+| `num`     | `int` | —             | The TCP port number to use.                          |
+| `host`    | `str` | `"127.0.0.1"` | IPv4 address where the port availability is checked. |
+
+Examples:
+
+```python
+from random_port.pool import TcpPort
+
+port = TcpPort(18342).value()
+```
+
+```python
+from random_port.pool import TcpPort
+
+port = TcpPort(27519, "0.0.0.0").value()
+```
+
+### `UdpPort`
+
+Represents a fixed UDP port on a host. `value()` waits until the port is
+free to bind and then returns it.
+
+```python
+UdpPort(num: int, host: str = "127.0.0.1")
+```
+
+| Parameter | Type  | Default       | Description                                          |
+|-----------|-------|---------------|------------------------------------------------------|
+| `num`     | `int` | —             | The UDP port number to use.                          |
+| `host`    | `str` | `"127.0.0.1"` | IPv4 address where the port availability is checked. |
+
+Examples:
+
+```python
+from random_port.pool import UdpPort
+
+port = UdpPort(41723).value()
+```
+
+```python
+from random_port.pool import UdpPort
+
+port = UdpPort(36087, "0.0.0.0").value()
+```
+
 ## License
 
 The MIT License (MIT)
