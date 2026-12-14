@@ -14,11 +14,11 @@ from tests.fixture import FreeNumber
 
 
 def test_package_exports_random_tcp_port() -> None:
-    begin = 24137
+    start = 24137
     end = 24899
-    port = RandomTcpPort("127.0.0.1", begin, end).value()
-    assert begin <= port <= end, (
-        f"Package RandomTcpPort drew port {port} outside range {begin}-{end}"
+    port = RandomTcpPort("127.0.0.1", start, end).value()
+    assert start <= port <= end, (
+        f"Package RandomTcpPort drew port {port} outside range {start}-{end}"
     )
 
 
@@ -29,18 +29,18 @@ def test_package_exports_tcp() -> None:
 
 
 def test_package_exports_udp() -> None:
-    begin = 37219
+    start = 37219
     end = 37883
-    port = RandomPort(Udp(), "127.0.0.1", begin, end).value()
-    assert begin <= port <= end, (
-        f"Package Udp made RandomPort draw {port} outside {begin}-{end}"
+    port = RandomPort(Udp(), "127.0.0.1", start, end).value()
+    assert start <= port <= end, (
+        f"Package Udp made RandomPort draw {port} outside {start}-{end}"
     )
 
 
 def test_package_exports_safe_port() -> None:
-    begin = 10081
+    start = 10081
     end = 32767
     port = SafePort().value()
-    assert begin <= port <= end, (
+    assert start <= port <= end, (
         f"Package SafePort drew port {port} outside browser safe range"
     )

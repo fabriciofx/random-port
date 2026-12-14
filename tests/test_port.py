@@ -20,18 +20,18 @@ from tests.fixture import Crowd, FreeNumber
 
 
 def test_random_tcp_port() -> None:
-    begin = 1024
+    start = 1024
     end = 65535
     port = RandomTcpPort().value()
-    assert port >= begin
+    assert port >= start
     assert port <= end
 
 
 def test_random_udp_port() -> None:
-    begin = 1024
+    start = 1024
     end = 65535
     port = RandomUdpPort().value()
-    assert port >= begin
+    assert port >= start
     assert port <= end
 
 
@@ -122,11 +122,11 @@ def test_random_udp_port_cannot_be_drawn_when_range_is_busy() -> None:
 
 
 def test_random_port_draws_tcp_port_within_range() -> None:
-    begin = 23817
+    start = 23817
     end = 24391
-    port = RandomPort(Tcp(), "127.0.0.1", begin, end).value()
-    assert begin <= port <= end, (
-        f"RandomPort drew TCP port {port} outside range {begin}-{end}"
+    port = RandomPort(Tcp(), "127.0.0.1", start, end).value()
+    assert start <= port <= end, (
+        f"RandomPort drew TCP port {port} outside range {start}-{end}"
     )
 
 
@@ -158,12 +158,12 @@ def test_fixed_port_cannot_be_used_when_tcp_number_is_busy() -> None:
 
 
 def test_random_port_draws_ports_within_range_concurrently() -> None:
-    begin = 31847
+    start = 31847
     end = 33219
-    port = RandomPort(Udp(), "127.0.0.1", begin, end)
+    port = RandomPort(Udp(), "127.0.0.1", start, end)
     ports = Crowd(port.value, 31).results()
-    assert all(begin <= num <= end for num in ports), (
-        f"RandomPort drew concurrent ports {ports} outside {begin}-{end}"
+    assert all(start <= num <= end for num in ports), (
+        f"RandomPort drew concurrent ports {ports} outside {start}-{end}"
     )
 
 
@@ -175,22 +175,22 @@ def test_fixed_port_returns_number_concurrently() -> None:
 
 
 def test_random_tcp_port_draws_ports_within_range_concurrently() -> None:
-    begin = 41093
+    start = 41093
     end = 42577
-    port = RandomTcpPort("127.0.0.1", begin, end)
+    port = RandomTcpPort("127.0.0.1", start, end)
     ports = Crowd(port.value, 37).results()
-    assert all(begin <= num <= end for num in ports), (
-        f"RandomTcpPort drew concurrent ports {ports} outside {begin}-{end}"
+    assert all(start <= num <= end for num in ports), (
+        f"RandomTcpPort drew concurrent ports {ports} outside {start}-{end}"
     )
 
 
 def test_random_udp_port_draws_ports_within_range_concurrently() -> None:
-    begin = 17311
+    start = 17311
     end = 18649
-    port = RandomUdpPort("127.0.0.1", begin, end)
+    port = RandomUdpPort("127.0.0.1", start, end)
     ports = Crowd(port.value, 41).results()
-    assert all(begin <= num <= end for num in ports), (
-        f"RandomUdpPort drew concurrent ports {ports} outside {begin}-{end}"
+    assert all(start <= num <= end for num in ports), (
+        f"RandomUdpPort drew concurrent ports {ports} outside {start}-{end}"
     )
 
 
@@ -225,10 +225,10 @@ def test_random_udp_port_draws_distinct_ports_concurrently() -> None:
 
 
 def test_safe_port_draws_port_above_unsafe_ones() -> None:
-    begin = 10081
+    start = 10081
     end = 32767
     port = SafePort().value()
-    assert begin <= port <= end, (
+    assert start <= port <= end, (
         f"SafePort drew port {port} that browsers refuse or kernels reserve"
     )
 

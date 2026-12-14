@@ -51,11 +51,11 @@ class RandomPort(Port):
     """
 
     def __init__(
-        self, transport: Transport, host: str, begin: int, end: int
+        self, transport: Transport, host: str, start: int, end: int
     ) -> None:
         self.__transport = transport
         self.__host = host
-        self.__begin = begin
+        self.__begin = start
         self.__end = end
 
     def value(self) -> int:
@@ -114,10 +114,10 @@ class RandomTcpPort(Port):
     """
 
     def __init__(
-        self, host: str = "127.0.0.1", begin: int = 1024, end: int = 65535
+        self, host: str = "127.0.0.1", start: int = 1024, end: int = 65535
     ) -> None:
         self.__host = host
-        self.__begin = begin
+        self.__begin = start
         self.__end = end
 
     def value(self) -> int:
@@ -136,10 +136,10 @@ class RandomUdpPort(Port):
     """
 
     def __init__(
-        self, host: str = "127.0.0.1", begin: int = 1024, end: int = 65535
+        self, host: str = "127.0.0.1", start: int = 1024, end: int = 65535
     ) -> None:
         self.__host = host
-        self.__begin = begin
+        self.__begin = start
         self.__end = end
 
     def value(self) -> int:
@@ -159,7 +159,7 @@ class SafePort(Port):
     """
 
     def value(self) -> int:
-        return RandomTcpPort(begin=10081, end=32767).value()
+        return RandomTcpPort(start=10081, end=32767).value()
 
 
 @final

@@ -124,7 +124,7 @@ within the same process, even to concurrent threads. When every port of the
 range is in use or was already handed out, it raises `PortInUseError`.
 
 ```python
-RandomTcpPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
+RandomTcpPort(host: str = "127.0.0.1", start: int = 1024, end: int = 65535)
 ```
 
 Parameters:
@@ -132,10 +132,10 @@ Parameters:
 - `host` (`str`, default `"127.0.0.1"`): IPv4 address where the port
   availability is checked. Values: an IPv4 address of the machine, or
   `"0.0.0.0"` for all.
-- `begin` (`int`, default `1024`): Lowest port number that can be drawn
+- `start` (`int`, default `1024`): Lowest port number that can be drawn
   (inclusive). Values: `1` to `65535`, not greater than `end`.
 - `end` (`int`, default `65535`): Highest port number that can be drawn
-  (inclusive). Values: `1` to `65535`, not lower than `begin`.
+  (inclusive). Values: `1` to `65535`, not lower than `start`.
 
 Examples:
 
@@ -148,7 +148,7 @@ port = RandomTcpPort().value()
 ```python
 from random_port import RandomTcpPort
 
-port = RandomTcpPort(begin=8000, end=8999).value()
+port = RandomTcpPort(start=8000, end=8999).value()
 ```
 
 ```python
@@ -166,7 +166,7 @@ within the same process, even to concurrent threads. When every port of the
 range is in use or was already handed out, it raises `PortInUseError`.
 
 ```python
-RandomUdpPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
+RandomUdpPort(host: str = "127.0.0.1", start: int = 1024, end: int = 65535)
 ```
 
 Parameters:
@@ -174,10 +174,10 @@ Parameters:
 - `host` (`str`, default `"127.0.0.1"`): IPv4 address where the port
   availability is checked. Values: an IPv4 address of the machine, or
   `"0.0.0.0"` for all.
-- `begin` (`int`, default `1024`): Lowest port number that can be drawn
+- `start` (`int`, default `1024`): Lowest port number that can be drawn
   (inclusive). Values: `1` to `65535`, not greater than `end`.
 - `end` (`int`, default `65535`): Highest port number that can be drawn
-  (inclusive). Values: `1` to `65535`, not lower than `begin`.
+  (inclusive). Values: `1` to `65535`, not lower than `start`.
 
 Examples:
 
@@ -190,7 +190,7 @@ port = RandomUdpPort().value()
 ```python
 from random_port import RandomUdpPort
 
-port = RandomUdpPort(begin=5000, end=5999).value()
+port = RandomUdpPort(start=5000, end=5999).value()
 ```
 
 ```python
@@ -292,7 +292,7 @@ process. It shares the same process wide registry with `RandomTcpPort` and
 classes above, every parameter is required.
 
 ```python
-RandomPort(transport: Transport, host: str, begin: int, end: int)
+RandomPort(transport: Transport, host: str, start: int, end: int)
 ```
 
 Parameters:
@@ -301,10 +301,10 @@ Parameters:
   `Tcp()` or `Udp()`.
 - `host` (`str`, required): IPv4 address where the port availability is checked.
   Values: an IPv4 address of the machine, or `"0.0.0.0"` for all.
-- `begin` (`int`, required): Lowest port number that can be drawn (inclusive).
+- `start` (`int`, required): Lowest port number that can be drawn (inclusive).
   Values: `1` to `65535`, not greater than `end`.
 - `end` (`int`, required): Highest port number that can be drawn (inclusive).
-  Values: `1` to `65535`, not lower than `begin`.
+  Values: `1` to `65535`, not lower than `start`.
 
 Examples:
 
