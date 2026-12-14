@@ -5,7 +5,7 @@ import socket
 
 import pytest
 
-from random_port.port import (
+from random_port.core import (
     FixedPort,
     PortInUseError,
     RandomPort,
