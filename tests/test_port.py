@@ -2,14 +2,9 @@
 # SPDX-License-Identifier: MIT
 import random
 import socket
-import threading
-from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
-from typing import Generic, TypeVar, final
 
 import pytest
 
-from random_port.endpoint import SocketEndpoint, SyncEndpoint
 from random_port.port import (
     FixedPort,
     PortInUseError,
@@ -20,54 +15,7 @@ from random_port.port import (
     UdpRandomPort,
 )
 from random_port.transport import Tcp, Udp
-
-T = TypeVar("T")
-
-
-@final
-class Crowd(Generic[T]):
-    """Concurrent callers.
-
-    +--------------------------------------------------------+
-    | A group of threads that run the same action at the     |
-    | same moment, released together by a barrier, to expose |
-    | races in objects shared by concurrent applications.    |
-    +--------------------------------------------------------+
-    """
-
-    def __init__(self, action: Callable[[], T], total: int) -> None:
-        self.__action = action
-        self.__total = total
-
-    def results(self) -> list[T]:
-        barrier = threading.Barrier(self.__total, timeout=5)
-
-        def call() -> T:
-            barrier.wait()
-            return self.__action()
-
-        with ThreadPoolExecutor(max_workers=self.__total) as pool:
-            futures = [pool.submit(call) for _ in range(self.__total)]
-            return [future.result(timeout=10) for future in futures]
-
-
-@final
-class FreeNumber:
-    """Free port number.
-
-    +-----------------------------------------------------+
-    | A port number the system handed out as ephemeral on |
-    | localhost and released right away, so it is free.   |
-    +-----------------------------------------------------+
-    """
-
-    def __init__(self, kind: socket.SocketKind) -> None:
-        self.__kind = kind
-
-    def value(self) -> int:
-        with socket.socket(socket.AF_INET, self.__kind) as probe:
-            probe.bind(("127.0.0.1", 0))
-            return probe.getsockname()[1]
+from tests.fixture import Crowd, FreeNumber
 
 
 def test_tcp_random_port() -> None:
@@ -172,42 +120,6 @@ def test_udp_random_port_cannot_be_drawn_when_range_is_busy() -> None:
             UdpRandomPort(host, port, port).value()
 
 
-def test_tcp_endpoint_is_not_free_when_port_is_bound() -> None:
-    host = "127.0.0.1"
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
-        server.bind((host, 0))
-        port = server.getsockname()[1]
-        free = SocketEndpoint(host, port, socket.SOCK_STREAM).free()
-    assert not free, f"SocketEndpoint claimed bound port {port} is free"
-
-
-def test_tcp_endpoint_is_free_when_port_is_unbound() -> None:
-    host = "127.0.0.1"
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind((host, 0))
-        port = probe.getsockname()[1]
-    free = SocketEndpoint(host, port, socket.SOCK_STREAM).free()
-    assert free, f"SocketEndpoint claimed unbound port {port} is busy"
-
-
-def test_udp_endpoint_is_not_free_when_port_is_bound() -> None:
-    host = "127.0.0.1"
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
-        server.bind((host, 0))
-        port = server.getsockname()[1]
-        free = SocketEndpoint(host, port, socket.SOCK_DGRAM).free()
-    assert not free, f"SocketEndpoint claimed bound port {port} is free"
-
-
-def test_udp_endpoint_is_free_when_port_is_unbound() -> None:
-    host = "127.0.0.1"
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
-        probe.bind((host, 0))
-        port = probe.getsockname()[1]
-    free = SocketEndpoint(host, port, socket.SOCK_DGRAM).free()
-    assert free, f"SocketEndpoint claimed unbound port {port} is busy"
-
-
 def test_random_port_draws_tcp_port_within_range() -> None:
     begin = 23817
     end = 24391
@@ -242,27 +154,6 @@ def test_fixed_port_cannot_be_used_when_tcp_number_is_busy() -> None:
         port = server.getsockname()[1]
         with pytest.raises(PortInUseError):
             FixedPort(Tcp(), port, host).value()
-
-
-def test_sync_endpoint_is_free_for_concurrent_probes() -> None:
-    num = FreeNumber(socket.SOCK_STREAM).value()
-    endpoint = SyncEndpoint(
-        SocketEndpoint("127.0.0.1", num, socket.SOCK_STREAM),
-        threading.Lock(),
-    )
-    frees = Crowd(endpoint.free, 29).results()
-    assert all(frees), f"SyncEndpoint claimed free port {num} is busy"
-
-
-def test_sync_endpoint_is_not_free_when_port_is_bound() -> None:
-    host = "127.0.0.1"
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
-        server.bind((host, 0))
-        port = server.getsockname()[1]
-        free = SyncEndpoint(
-            SocketEndpoint(host, port, socket.SOCK_DGRAM), threading.Lock()
-        ).free()
-    assert not free, f"SyncEndpoint claimed bound port {port} is free"
 
 
 def test_random_port_draws_ports_within_range_concurrently() -> None:
