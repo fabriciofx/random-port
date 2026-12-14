@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: MIT
 import random
 import socket
+import threading
 from abc import ABC, abstractmethod
 from typing import final
+
+_lock = threading.Lock()
 
 
 @final
@@ -39,7 +42,9 @@ class SocketEndpoint(Endpoint):
     +---------------------------------------------------------+
     | An endpoint whose availability is known by trying to    |
     | bind an IPv4 socket of the given kind (stream for TCP,  |
-    | datagram for UDP) to its host and port.                 |
+    | datagram for UDP) to its host and port. Probes are      |
+    | serialized within the process, so concurrent threads do |
+    | not mistake each other's probe for a busy port.         |
     +---------------------------------------------------------+
     """
 
@@ -49,7 +54,7 @@ class SocketEndpoint(Endpoint):
         self.__kind = kind
 
     def free(self) -> bool:
-        with socket.socket(socket.AF_INET, self.__kind) as sckt:
+        with _lock, socket.socket(socket.AF_INET, self.__kind) as sckt:
             try:
                 sckt.bind((self.__host, self.__num))
             except OSError:
