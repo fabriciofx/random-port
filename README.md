@@ -83,7 +83,8 @@ start(TcpRandomPort())
 ### `PortInUseError`
 
 Raised by `TcpPort` and `UdpPort` when the fixed port is already bound by
-another socket on the same host. It is a subclass of `OSError`, so existing
+another socket on the same host, and by `TcpRandomPort` and `UdpRandomPort`
+when every port within the range is already bound. It is a subclass of `OSError`, so existing
 `except OSError` handlers keep working.
 
 ```python
@@ -98,8 +99,9 @@ except PortInUseError:
 ### `TcpRandomPort`
 
 Picks a random TCP port, within a range, that is free to bind on a host.
-Each call to `value()` draws a new random port and retries until it finds
-one not in use.
+Each call to `value()` tries the ports of the range in random order, each one
+at most once, and returns the first free one. When every port of the range is
+in use, it raises `PortInUseError`.
 
 ```python
 TcpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
@@ -134,8 +136,9 @@ port = TcpRandomPort("0.0.0.0", 20000, 30000).value()
 ### `UdpRandomPort`
 
 Picks a random UDP port, within a range, that is free to bind on a host.
-Each call to `value()` draws a new random port and retries until it finds
-one not in use.
+Each call to `value()` tries the ports of the range in random order, each one
+at most once, and returns the first free one. When every port of the range is
+in use, it raises `PortInUseError`.
 
 ```python
 UdpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)

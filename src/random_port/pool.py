@@ -8,11 +8,12 @@ from typing import final
 
 @final
 class PortInUseError(OSError):
-    """Error for a busy fixed port.
+    """Error for a busy port.
 
     +-------------------------------------------------------------+
-    | Signals that a fixed TCP or UDP port cannot be used because |
-    | another socket is already bound to it on the same host.     |
+    | Signals that a fixed TCP or UDP port, or every port within  |
+    | a range, cannot be used because other sockets are already   |
+    | bound to them on the same host.                             |
     +-------------------------------------------------------------+
     """
 
@@ -40,10 +41,15 @@ class TcpRandomPort(Port):
                     return True
                 return False
 
-        port = random.randint(self.__begin, self.__end)
-        while is_tcp_port_in_use(self.__host, port):
-            port = random.randint(self.__begin, self.__end)
-        return port
+        span = range(self.__begin, self.__end + 1)
+        for port in random.sample(span, len(span)):
+            if not is_tcp_port_in_use(self.__host, port):
+                return port
+        message = (
+            f"No TCP port is free between {self.__begin} and "
+            f"{self.__end} on host {self.__host}"
+        )
+        raise PortInUseError(message)
 
 
 class UdpRandomPort(Port):
@@ -63,10 +69,15 @@ class UdpRandomPort(Port):
                     return True
                 return False
 
-        port = random.randint(self.__begin, self.__end)
-        while is_udp_port_in_use(self.__host, port):
-            port = random.randint(self.__begin, self.__end)
-        return port
+        span = range(self.__begin, self.__end + 1)
+        for port in random.sample(span, len(span)):
+            if not is_udp_port_in_use(self.__host, port):
+                return port
+        message = (
+            f"No UDP port is free between {self.__begin} and "
+            f"{self.__end} on host {self.__host}"
+        )
+        raise PortInUseError(message)
 
 
 class TcpPort(Port):

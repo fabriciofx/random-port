@@ -97,3 +97,21 @@ def test_udp_port_cannot_be_used_when_number_is_busy() -> None:
         port = server.getsockname()[1]
         with pytest.raises(PortInUseError):
             UdpPort(port, host).value()
+
+
+def test_tcp_random_port_cannot_be_drawn_when_range_is_busy() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+        server.bind((host, 0))
+        port = server.getsockname()[1]
+        with pytest.raises(PortInUseError):
+            TcpRandomPort(host, port, port).value()
+
+
+def test_udp_random_port_cannot_be_drawn_when_range_is_busy() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+        server.bind((host, 0))
+        port = server.getsockname()[1]
+        with pytest.raises(PortInUseError):
+            UdpRandomPort(host, port, port).value()
