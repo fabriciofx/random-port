@@ -6,6 +6,7 @@ import pytest
 
 from random_port.pool import (
     PortInUseError,
+    SocketEndpoint,
     TcpPort,
     TcpRandomPort,
     UdpPort,
@@ -115,3 +116,39 @@ def test_udp_random_port_cannot_be_drawn_when_range_is_busy() -> None:
         port = server.getsockname()[1]
         with pytest.raises(PortInUseError):
             UdpRandomPort(host, port, port).value()
+
+
+def test_tcp_endpoint_is_not_free_when_port_is_bound() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+        server.bind((host, 0))
+        port = server.getsockname()[1]
+        free = SocketEndpoint(host, port, socket.SOCK_STREAM).free()
+    assert not free, f"SocketEndpoint claimed bound port {port} is free"
+
+
+def test_tcp_endpoint_is_free_when_port_is_unbound() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind((host, 0))
+        port = probe.getsockname()[1]
+    free = SocketEndpoint(host, port, socket.SOCK_STREAM).free()
+    assert free, f"SocketEndpoint claimed unbound port {port} is busy"
+
+
+def test_udp_endpoint_is_not_free_when_port_is_bound() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+        server.bind((host, 0))
+        port = server.getsockname()[1]
+        free = SocketEndpoint(host, port, socket.SOCK_DGRAM).free()
+    assert not free, f"SocketEndpoint claimed bound port {port} is free"
+
+
+def test_udp_endpoint_is_free_when_port_is_unbound() -> None:
+    host = "127.0.0.1"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.bind((host, 0))
+        port = probe.getsockname()[1]
+    free = SocketEndpoint(host, port, socket.SOCK_DGRAM).free()
+    assert free, f"SocketEndpoint claimed unbound port {port} is busy"

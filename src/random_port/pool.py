@@ -18,6 +18,45 @@ class PortInUseError(OSError):
     """
 
 
+class Endpoint(ABC):
+    """Network endpoint.
+
+    +-------------------------------------------------------+
+    | A host and port pair that a server may or may not be  |
+    | able to bind, depending on the sockets already there. |
+    +-------------------------------------------------------+
+    """
+
+    @abstractmethod
+    def free(self) -> bool:
+        pass
+
+
+@final
+class SocketEndpoint(Endpoint):
+    """Endpoint probed by a real socket.
+
+    +---------------------------------------------------------+
+    | An endpoint whose availability is known by trying to    |
+    | bind an IPv4 socket of the given kind (stream for TCP,  |
+    | datagram for UDP) to its host and port.                 |
+    +---------------------------------------------------------+
+    """
+
+    def __init__(self, host: str, num: int, kind: socket.SocketKind) -> None:
+        self.__host = host
+        self.__num = num
+        self.__kind = kind
+
+    def free(self) -> bool:
+        with socket.socket(socket.AF_INET, self.__kind) as sckt:
+            try:
+                sckt.bind((self.__host, self.__num))
+            except OSError:
+                return False
+            return True
+
+
 class Port(ABC):
     """Network port.
 
@@ -50,17 +89,9 @@ class TcpRandomPort(Port):
         self.__end = end
 
     def value(self) -> int:
-        def is_tcp_port_in_use(host: str, port: int) -> bool:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sckt:
-                try:
-                    sckt.bind((host, port))
-                except OSError:
-                    return True
-                return False
-
         span = range(self.__begin, self.__end + 1)
         for port in random.sample(span, len(span)):
-            if not is_tcp_port_in_use(self.__host, port):
+            if SocketEndpoint(self.__host, port, socket.SOCK_STREAM).free():
                 return port
         message = (
             f"No TCP port is free between {self.__begin} and "
@@ -87,17 +118,9 @@ class UdpRandomPort(Port):
         self.__end = end
 
     def value(self) -> int:
-        def is_udp_port_in_use(host: str, port: int) -> bool:
-            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sckt:
-                try:
-                    sckt.bind((host, port))
-                except OSError:
-                    return True
-                return False
-
         span = range(self.__begin, self.__end + 1)
         for port in random.sample(span, len(span)):
-            if not is_udp_port_in_use(self.__host, port):
+            if SocketEndpoint(self.__host, port, socket.SOCK_DGRAM).free():
                 return port
         message = (
             f"No UDP port is free between {self.__begin} and "
@@ -121,15 +144,9 @@ class TcpPort(Port):
         self.__num = num
 
     def value(self) -> int:
-        def is_tcp_port_in_use(host: str, port: int) -> bool:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sckt:
-                try:
-                    sckt.bind((host, port))
-                except OSError:
-                    return True
-                return False
-
-        if is_tcp_port_in_use(self.__host, self.__num):
+        if not SocketEndpoint(
+            self.__host, self.__num, socket.SOCK_STREAM
+        ).free():
             message = (
                 f"TCP port {self.__num} is already in use on host {self.__host}"
             )
@@ -152,15 +169,9 @@ class UdpPort(Port):
         self.__num = num
 
     def value(self) -> int:
-        def is_udp_port_in_use(host: str, port: int) -> bool:
-            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sckt:
-                try:
-                    sckt.bind((host, port))
-                except OSError:
-                    return True
-                return False
-
-        if is_udp_port_in_use(self.__host, self.__num):
+        if not SocketEndpoint(
+            self.__host, self.__num, socket.SOCK_DGRAM
+        ).free():
             message = (
                 f"UDP port {self.__num} is already in use on host {self.__host}"
             )
