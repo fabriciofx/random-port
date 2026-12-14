@@ -58,7 +58,7 @@ port = UdpPort(12345).value()
 
 The library is split into four modules:
 
-- `random_port.core`: `Port`, `PortInUseError`, `RandomTcpPort`,
+- `random_port.port`: `Port`, `PortInUseError`, `RandomTcpPort`,
   `RandomUdpPort`, `TcpPort`, `UdpPort`, `RandomPort`, `FixedPort`.
 - `random_port.transport`: `Transport`, `Tcp`, `Udp`.
 - `random_port.endpoint`: `Endpoint`, `SocketEndpoint`, `SyncEndpoint`.
@@ -72,7 +72,7 @@ Most applications only need `RandomTcpPort`, `RandomUdpPort`, `TcpPort` and
 `UdpPort`. The other classes are the building blocks they are composed of,
 and are public so they can be composed in other ways.
 
-### Module `random_port.core`
+### Module `random_port.port`
 
 #### `Port`
 
