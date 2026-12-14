@@ -25,17 +25,17 @@ in your project folder.
 - To use a TCP random port:
 
 ```python
-from random_port.port import TcpRandomPort
+from random_port.port import RandomTcpPort
 
-port = TcpRandomPort().value()
+port = RandomTcpPort().value()
 ```
 
 - To use a random UDP port:
 
 ```python
-from random_port.port import UdpRandomPort
+from random_port.port import RandomUdpPort
 
-port = UdpRandomPort().value()
+port = RandomUdpPort().value()
 ```
 
 - To use a fixed TCP port:
@@ -58,13 +58,13 @@ port = UdpPort(12345).value()
 
 The library is split into four modules:
 
-- `random_port.port`: `Port`, `PortInUseError`, `TcpRandomPort`,
-  `UdpRandomPort`, `TcpPort`, `UdpPort`, `RandomPort`, `FixedPort`.
+- `random_port.port`: `Port`, `PortInUseError`, `RandomTcpPort`,
+  `RandomUdpPort`, `TcpPort`, `UdpPort`, `RandomPort`, `FixedPort`.
 - `random_port.transport`: `Transport`, `Tcp`, `Udp`.
 - `random_port.endpoint`: `Endpoint`, `SocketEndpoint`, `SyncEndpoint`.
 - `random_port.registry`: `Registry`, `MemoryRegistry`.
 
-Most applications only need `TcpRandomPort`, `UdpRandomPort`, `TcpPort` and
+Most applications only need `RandomTcpPort`, `RandomUdpPort`, `TcpPort` and
 `UdpPort`. The other classes are the building blocks they are composed of,
 and are public so they can be composed in other ways.
 
@@ -83,21 +83,21 @@ Methods:
 Use it as a type to depend on the abstraction instead of a concrete class:
 
 ```python
-from random_port.port import Port, TcpRandomPort
+from random_port.port import Port, RandomTcpPort
 
 
 def start(port: Port) -> None:
     print(f"Listening on {port.value()}")
 
 
-start(TcpRandomPort())
+start(RandomTcpPort())
 ```
 
 #### `PortInUseError`
 
 Raised by `TcpPort`, `UdpPort` and `FixedPort` when the fixed port is already
-bound by another socket on the same host, and by `TcpRandomPort`,
-`UdpRandomPort` and `RandomPort` when every port within the range is already
+bound by another socket on the same host, and by `RandomTcpPort`,
+`RandomUdpPort` and `RandomPort` when every port within the range is already
 bound or was already handed out. It is a subclass of `OSError`, so existing
 `except OSError` handlers keep working.
 
@@ -110,7 +110,7 @@ except PortInUseError:
     port = TcpPort(18343).value()
 ```
 
-#### `TcpRandomPort`
+#### `RandomTcpPort`
 
 Picks a random TCP port, within a range, that is free to bind on a host.
 Each call to `value()` tries the ports of the range in random order, each one
@@ -119,7 +119,7 @@ within the same process, even to concurrent threads. When every port of the
 range is in use or was already handed out, it raises `PortInUseError`.
 
 ```python
-TcpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
+RandomTcpPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
 ```
 
 Parameters:
@@ -135,24 +135,24 @@ Parameters:
 Examples:
 
 ```python
-from random_port.port import TcpRandomPort
+from random_port.port import RandomTcpPort
 
-port = TcpRandomPort().value()
+port = RandomTcpPort().value()
 ```
 
 ```python
-from random_port.port import TcpRandomPort
+from random_port.port import RandomTcpPort
 
-port = TcpRandomPort(begin=8000, end=8999).value()
+port = RandomTcpPort(begin=8000, end=8999).value()
 ```
 
 ```python
-from random_port.port import TcpRandomPort
+from random_port.port import RandomTcpPort
 
-port = TcpRandomPort("0.0.0.0", 20000, 30000).value()
+port = RandomTcpPort("0.0.0.0", 20000, 30000).value()
 ```
 
-#### `UdpRandomPort`
+#### `RandomUdpPort`
 
 Picks a random UDP port, within a range, that is free to bind on a host.
 Each call to `value()` tries the ports of the range in random order, each one
@@ -161,7 +161,7 @@ within the same process, even to concurrent threads. When every port of the
 range is in use or was already handed out, it raises `PortInUseError`.
 
 ```python
-UdpRandomPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
+RandomUdpPort(host: str = "127.0.0.1", begin: int = 1024, end: int = 65535)
 ```
 
 Parameters:
@@ -177,21 +177,21 @@ Parameters:
 Examples:
 
 ```python
-from random_port.port import UdpRandomPort
+from random_port.port import RandomUdpPort
 
-port = UdpRandomPort().value()
+port = RandomUdpPort().value()
 ```
 
 ```python
-from random_port.port import UdpRandomPort
+from random_port.port import RandomUdpPort
 
-port = UdpRandomPort(begin=5000, end=5999).value()
+port = RandomUdpPort(begin=5000, end=5999).value()
 ```
 
 ```python
-from random_port.port import UdpRandomPort
+from random_port.port import RandomUdpPort
 
-port = UdpRandomPort("0.0.0.0", 40000, 50000).value()
+port = RandomUdpPort("0.0.0.0", 40000, 50000).value()
 ```
 
 #### `TcpPort`
@@ -257,11 +257,11 @@ port = UdpPort(36087, "0.0.0.0").value()
 #### `RandomPort`
 
 Picks a random port of any transport, within a range, that is free to bind on
-a host. It is what `TcpRandomPort` and `UdpRandomPort` delegate to, so it
+a host. It is what `RandomTcpPort` and `RandomUdpPort` delegate to, so it
 behaves exactly like them: the ports of the range are tried in random order,
 each one at most once, and a port is never handed out twice within the same
-process. It shares the same process wide registry with `TcpRandomPort` and
-`UdpRandomPort`. When no port is left, it raises `PortInUseError`. Unlike the
+process. It shares the same process wide registry with `RandomTcpPort` and
+`RandomUdpPort`. When no port is left, it raises `PortInUseError`. Unlike the
 classes above, every parameter is required.
 
 ```python

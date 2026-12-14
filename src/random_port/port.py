@@ -103,7 +103,7 @@ class FixedPort(Port):
 
 
 @final
-class TcpRandomPort(Port):
+class RandomTcpPort(Port):
     """Random free TCP port.
 
     +-------------------------------------------------------+
@@ -125,7 +125,7 @@ class TcpRandomPort(Port):
 
 
 @final
-class UdpRandomPort(Port):
+class RandomUdpPort(Port):
     """Random free UDP port.
 
     +-------------------------------------------------------+
