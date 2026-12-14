@@ -56,9 +56,8 @@ port = UdpPort(12345).value()
 
 ## API
 
-The port classes live in the `random_port.port` module and implement the
-`Port` interface, so they can be used interchangeably wherever a `Port` is
-expected. `PortInUseError` lives in the `random_port.pool` module.
+All classes live in the `random_port.port` module and implement the `Port`
+interface, so they can be used interchangeably wherever a `Port` is expected.
 
 ### `Port`
 
@@ -89,8 +88,7 @@ when every port within the range is already bound. It is a subclass of `OSError`
 `except OSError` handlers keep working.
 
 ```python
-from random_port.pool import PortInUseError
-from random_port.port import TcpPort
+from random_port.port import PortInUseError, TcpPort
 
 try:
     port = TcpPort(18342).value()

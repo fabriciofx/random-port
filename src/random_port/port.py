@@ -6,10 +6,21 @@ from abc import ABC, abstractmethod
 from typing import final
 
 from random_port.endpoint import SocketEndpoint, SyncEndpoint
-from random_port.pool import PortInUseError
 from random_port.transport import Tcp, Transport, Udp
 
 _lock = threading.Lock()
+
+
+@final
+class PortInUseError(OSError):
+    """Error for a busy port.
+
+    +-------------------------------------------------------------+
+    | Signals that a fixed TCP or UDP port, or every port within  |
+    | a range, cannot be used because other sockets are already   |
+    | bound to them on the same host.                             |
+    +-------------------------------------------------------------+
+    """
 
 
 class Port(ABC):
