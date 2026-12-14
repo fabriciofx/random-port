@@ -15,13 +15,12 @@ from random_port.pool import (
     RandomPort,
     SocketEndpoint,
     SyncEndpoint,
-    Tcp,
     TcpPort,
     TcpRandomPort,
-    Udp,
     UdpPort,
     UdpRandomPort,
 )
+from random_port.transport import Tcp, Udp
 
 T = TypeVar("T")
 
